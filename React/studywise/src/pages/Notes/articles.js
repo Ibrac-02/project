@@ -1,24 +1,36 @@
 import { supabase } from '../../lib/supabase'
 
-export async function loadSubjects() {
-  const { data, error } = await supabase.from('subjects').select('*').order('sort_order').order('name')
-  if (error) throw error
-  return data ?? []
+// Read every page so subject and article counts remain accurate beyond the API row limit.
+async function readPages(makeQuery) {
+  const rows = []
+  const size = 500
+  for (let start = 0; ; start += size) {
+    const { data, error } = await makeQuery().range(start, start + size - 1)
+    if (error) throw error
+    const page = data ?? []
+    rows.push(...page)
+    if (page.length < size) return rows
+  }
 }
 
-export async function loadTopics() {
-  const { data, error } = await supabase.from('topics').select('*').order('sort_order').order('name')
-  if (error) throw error
-  return data ?? []
+export function loadSubjects() {
+  return readPages(() => supabase.from('subjects').select('id,name,sort_order')
+    .order('sort_order').order('name').order('id'))
 }
 
-export async function loadArticles(publishedOnly = true) {
-  let query = supabase.from('notes').select('id,subject_id,topic_id,title,description,file_url,content,sort_order,published,created_at,updated_at')
-    .order('sort_order').order('created_at')
-  if (publishedOnly) query = query.eq('published', true)
-  const { data, error } = await query
-  if (error) throw error
-  return data ?? []
+export function loadTopics() {
+  return readPages(() => supabase.from('topics').select('id,subject_id,name,sort_order')
+    .order('sort_order').order('name').order('id'))
+}
+
+export function loadArticles(publishedOnly = true) {
+  return readPages(() => {
+    let query = supabase.from('notes')
+      .select('id,subject_id,topic_id,title,description,file_url,content,sort_order,published,created_at,updated_at')
+      .order('sort_order').order('created_at').order('id')
+    if (publishedOnly) query = query.eq('published', true)
+    return query
+  })
 }
 
 export async function saveArticle(id, article) {
@@ -28,12 +40,10 @@ export async function saveArticle(id, article) {
   return data.id
 }
 
-export async function saveSubject(subject) {
-  const { error } = await supabase.from('subjects').insert(subject)
+export async function deleteArticle(id) {
+  // Keep records that reference original uploaded PDFs intact.
+  const { data, error } = await supabase.from('notes').delete()
+    .eq('id', id).is('file_url', null).select('id').maybeSingle()
   if (error) throw error
-}
-
-export async function saveTopic(topic) {
-  const { error } = await supabase.from('topics').insert(topic)
-  if (error) throw error
+  if (!data) throw new Error('Article was not deleted.')
 }

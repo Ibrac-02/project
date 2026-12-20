@@ -1,0 +1,189 @@
+.upload-paper__main {
+  max-width: 1080px;
+  padding-top: 24px;
+  padding-bottom: 44px;
+}
+.upload-paper__back { margin-bottom: 16px; }
+.upload-paper__hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid #d2e3fb;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #f1f8ff, #dceaff);
+  overflow: hidden;
+}
+.upload-paper__hero-icon, .upload-paper__file-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: white;
+  background: linear-gradient(145deg, #0877ff, #0058dd);
+  border-radius: 15px;
+  width: 58px;
+  height: 58px;
+  box-shadow: 0 4px 10px #0966db26;
+}
+.upload-paper__hero h1 {
+  margin: 2px 0 3px;
+  color: #103a87;
+  font-size: clamp(1.65rem, 3.5vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.upload-paper__hero p, .upload-paper__summary p, .upload-paper__section-title p {
+  margin: 0;
+  color: #476287;
+  font-size: .92rem;
+}
+.upload-paper__hero .upload-paper__eyebrow {
+  color: #0755c9;
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.upload-paper__hero-art {
+  margin-left: auto;
+  color: #448bea;
+  padding: 10px 20px;
+  transform: rotate(10deg);
+  opacity: .7;
+}
+.upload-paper__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 29%);
+  gap: 18px;
+  align-items: start;
+  margin-top: 22px;
+}
+.upload-paper__panel, .upload-paper__summary {
+  padding: clamp(18px, 2.5vw, 26px);
+  background: white;
+  border: 1px solid #dce6f2;
+  border-radius: 18px;
+  box-shadow: 0 2px 7px #183e7210;
+}
+.upload-paper__section-title { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.upload-paper__section-title > span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #e6f0ff;
+  color: #0755c9;
+  font-size: .85rem;
+  font-weight: 800;
+}
+.upload-paper__section-title h2, .upload-paper__summary h2 {
+  margin: 0;
+  color: #143875;
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+.upload-paper__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.upload-paper__fields label {
+  display: grid;
+  gap: 6px;
+  color: #203d6b;
+  font-size: .875rem;
+  font-weight: 700;
+}
+.upload-paper__fields select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #d5e2f1;
+  border-radius: 10px;
+  background: #fbfdff;
+  color: #243b59;
+  font: inherit;
+  font-weight: 500;
+}
+.upload-paper__section-title--file {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid #e2eaf5;
+}
+.upload-paper__drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 155px;
+  padding: 20px;
+  border: 2px dashed #a9c8f4;
+  border-radius: 14px;
+  background: #f5f9ff;
+  text-align: center;
+  cursor: pointer;
+}
+.upload-paper__drop:hover, .upload-paper__drop.is-dragging { background: #eaf3ff; border-color: #0870ef; }
+.upload-paper__drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload-paper__drop:focus-within, .upload-paper__fields select:focus-visible {
+  outline: 3px solid #4388fa;
+  outline-offset: 3px;
+}
+.upload-paper__file-icon { width: 42px; height: 42px; border-radius: 12px; margin-bottom: 3px; }
+.upload-paper__drop strong { color: #0755c9; overflow-wrap: anywhere; }
+.upload-paper__drop > span:last-child { color: #526a8a; font-size: .85rem; }
+.upload-paper__panel .admin-alert { margin-top: 14px; }
+.upload-paper__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e2eaf5;
+}
+.upload-paper__summary dl { display: grid; gap: 0; margin: 15px 0; }
+.upload-paper__summary dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid #e2eaf5;
+  font-size: .85rem;
+}
+.upload-paper__summary dt { color: #526a8a; }
+.upload-paper__summary dd { margin: 0; color: #173b73; font-weight: 700; text-align: right; }
+.upload-paper__tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px;
+  border-radius: 10px;
+  background: #eaf3ff;
+  color: #214d8c;
+  font-size: .82rem;
+}
+.upload-paper__tip svg { flex-shrink: 0; }
+@media (max-width: 767px) {
+  .upload-paper__main { padding-top: 14px; padding-bottom: 26px; }
+  .upload-paper__layout { grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+  .upload-paper__hero { gap: 12px; border-radius: 15px; }
+  .upload-paper__hero-icon { width: 44px; height: 44px; border-radius: 11px; }
+  .upload-paper__hero-art { display: none; }
+  .upload-paper__summary { grid-row: 2; }
+}
+@media (max-width: 400px) {
+  .upload-paper__fields { grid-template-columns: 1fr; gap: 12px; }
+  .upload-paper__actions .admin-btn { flex: 1; }
+}

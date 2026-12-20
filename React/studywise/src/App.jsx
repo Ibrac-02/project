@@ -1,3 +1,4 @@
+import Search from './pages/Search/Search'
 import ManageSubjects from './pages/Admin/ManageSubjects'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Dashboard from './pages/Dashboard/Dashboard'
@@ -19,6 +20,7 @@ function App() {
         {/* Student routes */}
         <Route path="/" element={<Dashboard />} />
         <Route path="/past-papers" element={<Paper />} />
+        <Route path="/search" element={<Search />} />
         <Route path="/notes" element={<Notes />} />
         <Route path="/notes/:subject" element={<Notes />} />
         <Route path="/notes/:subject/:article" element={<Notes />} />

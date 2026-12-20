@@ -14,7 +14,7 @@ Built as a single-page app with **React + Vite**, **React Router**, and **Supaba
 ### Student (public, no login)
 
 - **Home dashboard** — welcome banner, resource cards, subject grid, latest updates, and a daily motivation card.
-- **Past papers** — filter published papers by subject and year; open the question paper or memo PDF.
+- **Past papers** — filter published papers by subject and year; open the question paper PDF.
 - **Notes** — filter published notes by subject; read/download each note PDF.
 - **Daily motivation** — one phrase per day, fetched from Supabase (see below).
 
@@ -103,7 +103,7 @@ step 2.
 
 | Table | Columns |
 |---|---|
-| `public.past_papers` | `id`, `subject_id`, `year`, `title`, `term`, `paper_number`, `paper_url`, `memo_url`, `created_at` |
+| `public.past_papers` | `id`, `subject_id`, `year`, `title`, `term`, `paper_number`, `paper_url`, `created_at` |
 | `public.notes` | `id`, `subject_id`, `title`, `description`, `file_url`, `published`, `created_at`, `updated_at` |
 | `public.motivation_phrases` | `id`, `phrase`, `is_active`, `created_at`, `updated_at` |
 | `public.admin_users` | `id` (references `auth.users.id`), `created_at` |
@@ -120,7 +120,7 @@ step 2.
 
 | Bucket | Visibility | Used for |
 |---|---|---|
-| `past-papers` | Public | Past paper and memo PDFs |
+| `past-papers` | Public | Past paper PDFs |
 | `studywise-notes` | Public | Note PDFs |
 
 Public buckets let students open files without logging in; write/delete is restricted to
@@ -224,7 +224,7 @@ All Supabase access lives in small modules — components never call `supabase` 
 
 1. Go to `/admin/login` and sign in with an account listed in `public.admin_users`.
 2. From the admin dashboard, open a management area:
-   - **Upload / Manage Papers** — assign subject, year, title; attach paper and memo PDFs.
+   - **Upload / Manage Papers** — assign subject, year, title; attach paper PDFs.
    - **Upload / Manage Notes** — assign subject, title, description; attach a PDF. New notes
      are **published by default**; uncheck "Publish this note now" to save a draft, and
      publish/unpublish any note later from Manage Notes.

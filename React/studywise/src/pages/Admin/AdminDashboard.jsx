@@ -101,7 +101,7 @@ export default function AdminDashboard() {
                     Upload Paper
                   </span>
                   <span className="admin-card-link__desc">
-                    Add a question paper or memorandum PDF.
+                    Add a question paper PDF.
                   </span>
                 </span>
                 <ChevronRightIcon

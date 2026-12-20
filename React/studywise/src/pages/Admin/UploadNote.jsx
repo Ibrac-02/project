@@ -1,3 +1,4 @@
+import { articleSaveError } from '../../utils/articleSaveError'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Header from '../../components/Header/Header'
@@ -38,15 +39,30 @@ function EditorForm({ id, current, subjects, topics }) {
     if (published && !form.content.some(b => b.text?.trim() || b.url?.trim()) && !form.file_url) {
       setMessage('Add article content before publishing.'); return
     }
+    if (!subjects.some(s => s.id === form.subject_id)) {
+      setMessage('Select an available subject before saving.'); return
+    }
+    if (form.topic_id && !topics.some(t => t.id === form.topic_id && t.subject_id === form.subject_id)) {
+      setMessage('Select a topic belonging to the chosen subject, or choose No topic.'); return
+    }
+    const order = Number(form.sort_order)
+    if (!Number.isInteger(order) || order < -2147483648 || order > 2147483647) {
+      setMessage('Reading order must be a whole number within the supported range.'); return
+    }
     setBusy(true)
     try {
-      const savedId = await saveArticle(id, {
-        subject_id:form.subject_id, topic_id:form.topic_id || null, title:form.title.trim(),
-        description:form.description.trim(), content:form.content, sort_order:Number(form.sort_order) || 0,
+      const article = {
+        subject_id:form.subject_id, title:form.title.trim(),
+        description:form.description.trim(), content:form.content, sort_order:order,
         published, updated_at:new Date().toISOString(),
-      })
+      }
+      // Omit an unselected topic on insert so the database can use its default.
+      // On edit, clear the previous topic when No topic is selected.
+      if (form.topic_id) article.topic_id = form.topic_id
+      else if (id) article.topic_id = null
+      const savedId = await saveArticle(id, article)
       navigate('/admin/notes', { state:{ notice:published ? 'Article published.' : 'Draft saved.', savedId } })
-    } catch { setMessage('The article could not be saved. Please try again.') }
+    } catch (error) { setMessage(articleSaveError(error)) }
     finally { setBusy(false) }
   }
 
@@ -66,7 +82,7 @@ function EditorForm({ id, current, subjects, topics }) {
                 <option value="">Choose subject</option>{subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
               <label>Topic<select value={form.topic_id || ''} onChange={e => change({ topic_id:e.target.value })}>
                 <option value="">No topic</option>{topics.filter(t => t.subject_id === form.subject_id).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-              <label>Reading order<input type="number" value={form.sort_order} onChange={e => change({ sort_order:e.target.value })}/></label>
+              <label>Reading order<input type="number" step="1" value={form.sort_order} onChange={e => change({ sort_order:e.target.value })}/></label>
             </div>
             <Link to="/admin/notes/subjects">Organize subjects and topics</Link>
             <label>Summary<textarea rows={3} value={form.description} onChange={e => change({ description:e.target.value })}/></label>

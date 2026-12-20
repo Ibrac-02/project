@@ -11,7 +11,7 @@ import {
   fetchAllPapers,
   makeStoragePath,
   updatePaperDetails,
-  updatePaperDocumentUrl,
+  updatePaperUrl,
   uploadPdfToStorage,
 } from './adminPapers'
 import { getSubjectName } from '../Papers/subjectMeta'
@@ -49,7 +49,7 @@ export default function ManagePapers() {
   const [editingId, setEditingId] = useState(null)
   const [editForm, setEditForm] = useState({ title: '', term: '', paperNumber: '' })
   const [busyId, setBusyId] = useState(null)
-  const [replaceTarget, setReplaceTarget] = useState(null) // { id, docType }
+  const [replaceTarget, setReplaceTarget] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -95,8 +95,8 @@ export default function ManagePapers() {
     }
   }
 
-  function startReplace(paper, docType) {
-    setReplaceTarget({ id: paper.id, docType })
+  function startReplace(paper) {
+    setReplaceTarget({ id: paper.id })
     if (replaceInputRef.current) {
       replaceInputRef.current.value = ''
       replaceInputRef.current.click()
@@ -124,13 +124,12 @@ export default function ManagePapers() {
       const storagePath = makeStoragePath({
         subjectId: paper.subjectId,
         year: paper.year,
-        docType: target.docType === 'paper' ? 'question-paper' : 'memo',
         fileName: file.name,
       })
       const publicUrl = await uploadPdfToStorage(file, storagePath)
-      await updatePaperDocumentUrl(target.id, target.docType, publicUrl)
+      await updatePaperUrl(target.id, publicUrl)
 
-      const oldUrl = target.docType === 'paper' ? paper.paperUrl : paper.memoUrl
+      const oldUrl = paper.paperUrl
       try {
         await deleteStorageFile(oldUrl)
       } catch {
@@ -142,14 +141,13 @@ export default function ManagePapers() {
           row.id === target.id
             ? {
                 ...row,
-                paperUrl: target.docType === 'paper' ? publicUrl : row.paperUrl,
-                memoUrl: target.docType === 'memo' ? publicUrl : row.memoUrl,
+                paperUrl: publicUrl,
               }
             : row,
         ),
       )
       setNotice(
-        `${target.docType === 'paper' ? 'Question paper' : 'Memorandum'} replaced for "${paper.title}".`,
+        `Question paper replaced for "${paper.title}".`,
       )
     } catch (error) {
       setErrorMessage(getOperationError(error, 'Could not replace the file.'))
@@ -198,7 +196,7 @@ export default function ManagePapers() {
     setNotice('')
     setErrorMessage('')
     try {
-      await deletePaper(paper.id, paper.paperUrl, paper.memoUrl)
+      await deletePaper(paper.id, paper.paperUrl)
       setPapers((current) => current.filter((row) => row.id !== paper.id))
       setNotice(`"${paper.title}" was deleted.`)
     } catch (error) {
@@ -327,7 +325,6 @@ export default function ManagePapers() {
                   <th>Term</th>
                   <th>Paper No.</th>
                   <th>Question Paper</th>
-                  <th>Memo</th>
                   <th>Uploaded</th>
                   <th>Actions</th>
                 </tr>
@@ -375,7 +372,7 @@ function PaperRow({
   if (isEditing) {
     return (
       <tr className="admin-edit-row">
-        <td colSpan={9}>
+        <td colSpan={8}>
           <form
             className="admin-edit-form"
             onSubmit={(event) => {
@@ -447,9 +444,6 @@ function PaperRow({
       <td>
         <AvailabilityBadge url={paper.paperUrl} />
       </td>
-      <td>
-        <AvailabilityBadge url={paper.memoUrl} />
-      </td>
       <td>{formatDate(paper.createdAt)}</td>
       <td>
         <div className="admin-row-actions">
@@ -465,25 +459,9 @@ function PaperRow({
             type="button"
             className="admin-btn"
             disabled={!paper.paperUrl || busy}
-            onClick={() => onReplace(paper, 'paper')}
+            onClick={() => onReplace(paper)}
           >
             Replace paper
-          </button>
-          <button
-            type="button"
-            className="admin-btn"
-            disabled={!paper.memoUrl || busy}
-            onClick={() => onOpenFile(paper.memoUrl)}
-          >
-            View memo
-          </button>
-          <button
-            type="button"
-            className="admin-btn"
-            disabled={!paper.memoUrl || busy}
-            onClick={() => onReplace(paper, 'memo')}
-          >
-            Replace memo
           </button>
           <button type="button" className="admin-btn" disabled={busy} onClick={() => onStartEdit(paper)}>
             Edit

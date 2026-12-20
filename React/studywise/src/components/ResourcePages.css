@@ -187,3 +187,7 @@
 @media (max-width: 550px) {
   .resource-note-subject { display: flex; }
 }
+@media (max-width: 767px) {
+  .resource-filters { flex-wrap:wrap; }
+  .resource-filters label:has(input[type="search"]) { flex-basis:100%; }
+}

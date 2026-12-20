@@ -35,7 +35,7 @@ export const SUBJECTS = [
 ]
 
 export const LATEST_UPDATES = [
-  { id: 1, text: 'Mathematics 2025 – Paper 1 + Memo', meta: 'Added 2 days ago' },
+  { id: 1, text: 'Mathematics 2025 – Paper 1', meta: 'Added 2 days ago' },
   { id: 2, text: 'English 2024 – Notes (Term 3)', meta: 'Added 4 days ago' },
   { id: 3, text: 'Economics 2023 – Paper 2 + Memo', meta: 'Added 6 days ago' },
 ]

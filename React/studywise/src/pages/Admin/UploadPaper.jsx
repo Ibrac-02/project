@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Footer from '../../components/Footer/Footer'
 import Header from '../../components/Header/Header'
-import { ChevronRightIcon } from '../../components/icons/Icons'
+import { ChevronRightIcon, DocumentIcon, InfoIcon } from '../../components/icons/Icons'
 import { SUBJECTS } from '../../data/dashboardData'
 import {
   buildPaperTitle,
@@ -13,21 +13,17 @@ import {
 } from './adminPapers'
 import { getSubjectName } from '../Papers/subjectMeta'
 import './Admin.css'
+import './UploadPaper.css'
 
 const YEARS = Array.from({ length: 10 }, (_, index) => 2026 - index)
 const TERMS = ['Term 1', 'Term 2', 'Term 3']
 const PAPER_NUMBERS = ['Paper 1', 'Paper 2', 'Paper 3']
-const DOC_TYPES = [
-  { id: 'paper', label: 'Question Paper' },
-  { id: 'memo', label: 'Memorandum' },
-]
 
 const emptyForm = {
   subjectId: '',
   year: '',
   term: '',
   paperNumber: '',
-  docType: 'paper',
   file: null,
 }
 
@@ -38,6 +34,17 @@ export default function UploadPaper() {
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const [dragging, setDragging] = useState(false)
+
+  function chooseFile(file) {
+    setErrorMessage('')
+    setSuccessMessage('')
+    if (file && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      setErrorMessage('Choose a PDF file to upload.')
+      return
+    }
+    updateField('file', file || null)
+  }
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }))
@@ -48,7 +55,7 @@ export default function UploadPaper() {
     setErrorMessage('')
     setSuccessMessage('')
 
-    const { subjectId, year, term, paperNumber, docType, file } = form
+    const { subjectId, year, term, paperNumber, file } = form
 
     if (!subjectId || !year || !term || !paperNumber) {
       setErrorMessage('Choose a subject, year, term and paper number.')
@@ -73,7 +80,6 @@ export default function UploadPaper() {
       const storagePath = makeStoragePath({
         subjectId,
         year,
-        docType,
         fileName: file.name,
       })
       const publicUrl = await uploadPdfToStorage(file, storagePath)
@@ -84,19 +90,11 @@ export default function UploadPaper() {
         term,
         paperNumber,
         title,
-        docType,
         url: publicUrl,
       })
 
-      const docLabel = docType === 'paper' ? 'question paper' : 'memorandum'
-      const docTitle = docType === 'paper' ? 'Question paper' : 'Memorandum'
-      setSuccessMessage(
-        result.created
-          ? `${title} created with its ${docLabel}.`
-          : `${docTitle} added to the existing ${title} record.`,
-      )
-
-      setForm({ ...emptyForm, docType })
+      setSuccessMessage(title + (result.created ? ' uploaded.' : ' updated.'))
+      setForm({ ...emptyForm })
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
@@ -108,181 +106,101 @@ export default function UploadPaper() {
   }
 
   return (
-    <div className="admin-page">
+    <div className="admin-page upload-paper">
       <Header />
-      <main id="main-content" className="admin-page__main">
-        <button
-          type="button"
-          className="admin-back"
-          onClick={() => navigate('/admin')}
-        >
-          <ChevronRightIcon
-            width={16}
-            height={16}
-            style={{ transform: 'rotate(180deg)' }}
-            aria-hidden="true"
-          />
+      <main id="main-content" className="admin-page__main upload-paper__main">
+        <button type="button" className="admin-back upload-paper__back" onClick={() => navigate('/admin')}>
+          <ChevronRightIcon width={17} height={17} style={{ transform:'rotate(180deg)' }}/>
           Back to Dashboard
         </button>
 
-        <h1 className="admin-top__title">Upload Past Paper</h1>
-        <p className="admin-top__subtitle">
-          Upload a question paper or memorandum PDF. If a record already exists for
-          the same subject, year, term and paper number, the file is added to it
-          without replacing the other document.
-        </p>
-
-        <form className="admin-form" onSubmit={handleSubmit} style={{ marginTop: '1.25rem' }}>
-          <div className="admin-form__row">
-            <div className="admin-form__field">
-              <label className="admin-form__label" htmlFor="up-subject">
-                Subject
-              </label>
-              <select
-                id="up-subject"
-                className="admin-form__select"
-                value={form.subjectId}
-                onChange={(event) => updateField('subjectId', event.target.value)}
-                required
-              >
-                <option value="">Select subject</option>
-                {SUBJECTS.map((subject) => (
-                  <option key={subject.id} value={subject.id}>
-                    {subject.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="admin-form__field">
-              <label className="admin-form__label" htmlFor="up-year">
-                Year
-              </label>
-              <select
-                id="up-year"
-                className="admin-form__select"
-                value={form.year}
-                onChange={(event) => updateField('year', event.target.value)}
-                required
-              >
-                <option value="">Select year</option>
-                {YEARS.map((year) => (
-                  <option key={year} value={year}>
-                    {year}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="admin-form__field">
-              <label className="admin-form__label" htmlFor="up-term">
-                Term
-              </label>
-              <select
-                id="up-term"
-                className="admin-form__select"
-                value={form.term}
-                onChange={(event) => updateField('term', event.target.value)}
-                required
-              >
-                <option value="">Select term</option>
-                {TERMS.map((term) => (
-                  <option key={term} value={term}>
-                    {term}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="admin-form__field">
-              <label className="admin-form__label" htmlFor="up-paper-number">
-                Paper Number
-              </label>
-              <select
-                id="up-paper-number"
-                className="admin-form__select"
-                value={form.paperNumber}
-                onChange={(event) => updateField('paperNumber', event.target.value)}
-                required
-              >
-                <option value="">Select paper</option>
-                {PAPER_NUMBERS.map((paperNumber) => (
-                  <option key={paperNumber} value={paperNumber}>
-                    {paperNumber}
-                  </option>
-                ))}
-              </select>
-            </div>
+        <section className="upload-paper__hero" aria-labelledby="upload-paper-title">
+          <span className="upload-paper__hero-icon"><DocumentIcon width={32} height={32}/></span>
+          <div>
+            <p className="upload-paper__eyebrow">Content management</p>
+            <h1 id="upload-paper-title">Upload Past Paper</h1>
+            <p>Add a question paper PDF to the StudyWise library.</p>
           </div>
+          <div className="upload-paper__hero-art" aria-hidden="true"><DocumentIcon width={66} height={66}/></div>
+        </section>
 
-          <div className="admin-form__field">
-            <span className="admin-form__label" id="up-doctype-label">
-              Document Type
-            </span>
-            <div
-              role="radiogroup"
-              aria-labelledby="up-doctype-label"
-              style={{ display: 'flex', gap: '1rem', marginTop: '0.375rem' }}
-            >
-              {DOC_TYPES.map((docType) => (
-                <label key={docType.id} className="admin-form__check">
-                  <input
-                    type="radio"
-                    name="docType"
-                    value={docType.id}
-                    checked={form.docType === docType.id}
-                    onChange={() => updateField('docType', docType.id)}
-                  />
-                  {docType.label}
-                </label>
-              ))}
+        <form className="upload-paper__layout" onSubmit={handleSubmit}>
+          <div className="upload-paper__panel">
+            <div className="upload-paper__section-title"><span>01</span><div><h2>Paper details</h2>
+              <p>Choose where this paper belongs.</p></div></div>
+            <div className="upload-paper__fields">
+              <label>Subject
+                <select value={form.subjectId} onChange={e => updateField('subjectId',e.target.value)} required>
+                  <option value="">Select subject</option>
+                  {SUBJECTS.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </label>
+              <label>Year
+                <select value={form.year} onChange={e => updateField('year',e.target.value)} required>
+                  <option value="">Select year</option>
+                  {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+                </select>
+              </label>
+              <label>Term
+                <select value={form.term} onChange={e => updateField('term',e.target.value)} required>
+                  <option value="">Select term</option>
+                  {TERMS.map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </label>
+              <label>Paper number
+                <select value={form.paperNumber} onChange={e => updateField('paperNumber',e.target.value)} required>
+                  <option value="">Select paper</option>
+                  {PAPER_NUMBERS.map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
             </div>
-          </div>
 
-          <div className="admin-form__field">
-            <label className="admin-form__label" htmlFor="up-file">
-              PDF File
+            <div className="upload-paper__section-title upload-paper__section-title--file">
+              <span>02</span><div><h2>Question paper file</h2><p>Choose the PDF students will open.</p></div>
+            </div>
+            <label className={'upload-paper__drop' + (dragging ? ' is-dragging' : '')}
+              onDragOver={e => { e.preventDefault(); setDragging(true) }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={e => {
+                e.preventDefault(); setDragging(false)
+                if (e.dataTransfer.files[0]) {
+                  if (fileInputRef.current) fileInputRef.current.value = ''
+                  chooseFile(e.dataTransfer.files[0])
+                }
+              }}>
+              <input ref={fileInputRef} type="file" accept="application/pdf,.pdf" disabled={loading}
+                onChange={e => chooseFile(e.target.files?.[0])}/>
+              <span className="upload-paper__file-icon" aria-hidden="true">
+                <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4"/>
+                </svg>
+              </span>
+              <strong>{form.file ? form.file.name : 'Choose a PDF file'}</strong>
+              <span>{form.file ? Math.max(1, Math.round(form.file.size / 1024)) + ' KB · Click to change' : 'Click to browse or drag and drop here'}</span>
             </label>
-            <input
-              id="up-file"
-              ref={fileInputRef}
-              type="file"
-              className="admin-form__file"
-              accept="application/pdf,.pdf"
-              onChange={(event) => updateField('file', event.target.files?.[0] ?? null)}
-              required
-            />
+            {errorMessage && <p className="admin-alert admin-alert--error" role="alert">{errorMessage}</p>}
+            {successMessage && <p className="admin-alert admin-alert--success" role="status">{successMessage}</p>}
+            <div className="upload-paper__actions">
+              <button type="button" className="admin-btn" onClick={() => navigate('/admin')} disabled={loading}>Cancel</button>
+              <button type="submit" className="admin-btn admin-btn--primary" disabled={loading}>
+                {loading ? 'Uploading…' : 'Upload Paper'}
+              </button>
+            </div>
           </div>
 
-          {errorMessage ? (
-            <p className="admin-alert admin-alert--error" role="alert">
-              {errorMessage}
-            </p>
-          ) : null}
-
-          {successMessage ? (
-            <p className="admin-alert admin-alert--success" role="status">
-              {successMessage}
-            </p>
-          ) : null}
-
-          <div className="admin-form__actions">
-            <button
-              type="button"
-              className="admin-btn"
-              onClick={() => navigate('/admin')}
-              disabled={loading}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="admin-btn admin-btn--primary"
-              disabled={loading}
-            >
-              {loading ? 'Uploading…' : 'Upload Paper'}
-            </button>
-          </div>
+          <aside className="upload-paper__summary">
+            <h2>Upload summary</h2>
+            <p>Review your selections before uploading.</p>
+            <dl>
+              <div><dt>Subject</dt><dd>{form.subjectId ? getSubjectName(form.subjectId) : 'Not selected'}</dd></div>
+              <div><dt>Year</dt><dd>{form.year || 'Not selected'}</dd></div>
+              <div><dt>Term</dt><dd>{form.term || 'Not selected'}</dd></div>
+              <div><dt>Paper</dt><dd>{form.paperNumber || 'Not selected'}</dd></div>
+            </dl>
+            <div className="upload-paper__tip"><InfoIcon width={19} height={19}/>
+              <span>Use a clear PDF with the correct subject, year and paper number.</span>
+            </div>
+          </aside>
         </form>
       </main>
       <Footer />

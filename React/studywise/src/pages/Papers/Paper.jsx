@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { getOperationError } from '../../utils/displayErrors'
 import { useEffect, useMemo, useState } from 'react'
 import Header from '../../components/Header/Header'
@@ -13,12 +14,15 @@ import './Paper.css'
 const paperIcons = { mathematics: 'calc', accounting: 'calc', economics: 'trend', 'life-orientation': 'heart', english: 'openbook', isixhosa: 'openbook', 'business-studies': 'briefcase' }
 
 export default function Paper() {
+  const [params] = useSearchParams()
+  const initialQuery = params.get('q') || ''
+  const [search, setSearch] = useState(initialQuery)
   const [papers, setPapers] = useState([])
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
   const [year, setYear] = useState('all')
   const [term, setTerm] = useState('all')
-  const [filters, setFilters] = useState({ year: 'all', term: 'all' })
+  const [filters, setFilters] = useState({ year: 'all', term: 'all', search: initialQuery })
   const [expanded, setExpanded] = useState(null)
 
   useEffect(() => {
@@ -32,7 +36,7 @@ export default function Paper() {
   }, [])
 
   const groups = useMemo(() => {
-    const matching = papers.filter(p => (filters.year === 'all' || p.year === Number(filters.year)) && (filters.term === 'all' || p.term === filters.term))
+    const matching = papers.filter(p => (!filters.search || [p.title,p.subjectId,SUBJECTS.find(s => s.id === p.subjectId)?.name,p.year,p.term,p.paperNumber].join(' ').toLowerCase().includes(filters.search.toLowerCase())) && (filters.year === 'all' || p.year === Number(filters.year)) && (filters.term === 'all' || p.term === filters.term))
     const order = ['economics', 'accounting', 'life-orientation', 'business-studies', 'isixhosa', 'english', 'mathematics']
     return order.map(id => SUBJECTS.find(subject => subject.id === id)).map(subject => ({ ...subject, papers: matching.filter(p => p.subjectId === subject.id) }))
   }, [papers, filters])
@@ -42,7 +46,7 @@ export default function Paper() {
       <Header />
       <main className="resource-page__main" id="main-content">
         <ResourcePageHeader kind="papers" />
-        <form className="resource-filters" onSubmit={event => { event.preventDefault(); setFilters({ year, term }); setExpanded(null) }}>
+        <form className="resource-filters" onSubmit={event => { event.preventDefault(); setFilters({ year, term, search:search.trim() }); setExpanded(null) }}>
           <label>Year
             <select value={year} onChange={event => setYear(event.target.value)}>
               <option value="all">All Years</option>
@@ -55,12 +59,14 @@ export default function Paper() {
               {['Term 1', 'Term 2', 'Term 3'].map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </label>
+          <label>Search papers<input className="search-page-input" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Subject or paper"/></label>
           <button className="resource-search" type="submit"><SearchIcon width={19} height={19} /> Search</button>
         </form>
         {status === 'loading' && <p className="resource-message">Loading past papers…</p>}
         {status === 'error' && <p className="resource-message" role="alert">{error}</p>}
+        {status === 'ready' && filters.search && !groups.some(g => g.papers.length) && <p className="resource-message">No papers match your search.</p>}
         {status === 'ready' && <div className="resource-paper-groups">
-          {groups.map(subject => <section className="resource-paper-group" key={subject.id}>
+          {groups.filter(subject => !filters.search || subject.papers.length > 0).map(subject => <section className="resource-paper-group" key={subject.id}>
             <button type="button" className="resource-group-toggle" aria-expanded={expanded === subject.id}
               onClick={() => setExpanded(expanded === subject.id ? null : subject.id)}>
               <span className="resource-subject-icon"><SubjectIcon type={paperIcons[subject.id]} width={27} height={27}/></span>
@@ -74,8 +80,7 @@ export default function Paper() {
                 <strong>{[p.year, p.term, p.paperNumber].filter(Boolean).join(' · ') || p.title}</strong>
                 <div className="resource-item__actions">
                   {p.paperUrl && <a href={p.paperUrl} target="_blank" rel="noreferrer"><DocumentIcon width={16} height={16}/> Question Paper</a>}
-                  {p.memoUrl && <a href={p.memoUrl} target="_blank" rel="noreferrer"><DocumentIcon width={16} height={16}/> Memorandum</a>}
-                  {!p.paperUrl && !p.memoUrl && <small>Files unavailable</small>}
+                  {!p.paperUrl && <small>Files unavailable</small>}
                 </div>
               </article>)}
             </div>}
