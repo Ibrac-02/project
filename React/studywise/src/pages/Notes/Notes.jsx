@@ -1,163 +1,66 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import Footer from '../../components/Footer/Footer'
+import { Link, useParams } from 'react-router-dom'
 import Header from '../../components/Header/Header'
+import Footer from '../../components/Footer/Footer'
 import MobileBottomNav from '../../components/MobileBottomNav/MobileBottomNav'
-import { ChevronRightIcon, DocumentIcon, DownloadIcon, NotesIcon } from '../../components/icons/Icons'
-import { SUBJECTS } from '../../data/dashboardData'
-import { fetchPublishedNotes } from './fetchNotes'
-import { getSubjectColor, getSubjectName } from '../Papers/subjectMeta'
-import './Notes.css'
+import ResourcePageHeader from '../../components/ResourcePageHeader'
+import { ChevronRightIcon, SubjectIcon } from '../../components/icons/Icons'
+import { ArticleContent } from './ArticleContent'
+import { useArticleLibrary } from './useArticleLibrary'
+import './ArticlePages.css'
 
-function openPublishedFile(url) {
-  window.open(url, '_blank', 'noopener,noreferrer')
-}
-
-function formatDate(iso) {
-  if (!iso) return ''
-  return new Date(iso).toLocaleDateString('en-ZA', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-}
-
+const icons = { mathematics:'calc', english:'openbook', isixhosa:'openbook', economics:'trend', accounting:'calc', 'life-orientation':'heart', 'business-studies':'briefcase' }
 export default function Notes() {
-  const navigate = useNavigate()
-  const [subjectFilter, setSubjectFilter] = useState('all')
-  const [notes, setNotes] = useState([])
-  const [status, setStatus] = useState('loading')
-  const [errorMessage, setErrorMessage] = useState('')
-
-  useEffect(() => {
-    let cancelled = false
-
-    fetchPublishedNotes()
-      .then((rows) => {
-        if (cancelled) return
-        setNotes(rows)
-        setStatus('ready')
-      })
-      .catch((error) => {
-        if (cancelled) return
-        const missingTable = error?.code === 'PGRST205'
-        setErrorMessage(
-          missingTable
-            ? 'Notes are not available yet. Please check back later.'
-            : error?.message || 'Notes could not be loaded.',
-        )
-        setStatus('error')
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  const filteredNotes = useMemo(() => {
-    return notes.filter((note) => subjectFilter === 'all' || note.subjectId === subjectFilter)
-  }, [notes, subjectFilter])
-
-  return (
-    <div className="notes-page">
-      <Header />
-      <main id="main-content" className="notes-page__main">
-        <div className="notes-page__top">
-          <button
-            type="button"
-            className="notes-page__back"
-            onClick={() => navigate('/')}
-          >
-            <ChevronRightIcon
-              width={18}
-              height={18}
-              style={{ transform: 'rotate(180deg)' }}
-              aria-hidden="true"
-            />
-            Back to Home
-          </button>
-          <h1 className="notes-page__title">Notes</h1>
-          <p className="notes-page__subtitle">
-            Read summarised notes for each subject and topic.
-          </p>
-        </div>
-
-        <div className="notes-filters">
-          <div className="notes-filters__field">
-            <label className="notes-filters__label" htmlFor="note-subject">
-              Subject
-            </label>
-            <select
-              id="note-subject"
-              className="notes-filters__select"
-              value={subjectFilter}
-              onChange={(event) => setSubjectFilter(event.target.value)}
-            >
-              <option value="all">All subjects</option>
-              {SUBJECTS.map((subject) => (
-                <option key={subject.id} value={subject.id}>
-                  {subject.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {status === 'loading' ? (
-          <p className="notes-empty">Loading notes…</p>
-        ) : null}
-
-        {status === 'error' ? (
-          <p className="notes-empty notes-empty--error" role="alert">
-            {errorMessage}
-          </p>
-        ) : null}
-
-        {status === 'ready' && filteredNotes.length === 0 ? (
-          <p className="notes-empty">No published notes for this subject yet.</p>
-        ) : null}
-
-        {status === 'ready' && filteredNotes.length > 0 ? (
-          <ul className="notes-list">
-            {filteredNotes.map((note) => (
-              <li
-                key={note.id}
-                className="note-card"
-                style={{ '--note-color': getSubjectColor(note.subjectId) }}
-              >
-                <div className="note-card__header">
-                  <span className="note-card__icon" aria-hidden="true">
-                    <NotesIcon width={22} height={22} />
-                  </span>
-                  <div className="note-card__meta">
-                    <h2 className="note-card__title">{note.title}</h2>
-                    <p className="note-card__details">
-                      {getSubjectName(note.subjectId)} · {formatDate(note.createdAt)}
-                    </p>
-                  </div>
-                </div>
-                {note.description ? (
-                  <p className="note-card__desc">{note.description}</p>
-                ) : null}
-                <div className="note-card__actions">
-                  <button
-                    type="button"
-                    className="note-card__btn note-card__btn--primary"
-                    disabled={!note.hasFile}
-                    onClick={() => openPublishedFile(note.fileUrl)}
-                  >
-                    <DocumentIcon width={16} height={16} aria-hidden="true" />
-                    <span>Read note</span>
-                    {note.hasFile && <DownloadIcon width={16} height={16} aria-hidden="true" />}
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </main>
-      <Footer />
-      <MobileBottomNav />
-    </div>
-  )
+  const { subject: subjectId, article: articleId } = useParams()
+  const { status, subjects, topics, articles } = useArticleLibrary()
+  const subject = subjects.find(s => s.id === subjectId)
+  const list = articles.filter(a => a.subject_id === subjectId)
+  const article = list.find(a => a.id === articleId)
+  const index = list.findIndex(a => a.id === articleId)
+  const articlePath = id => '/notes/' + encodeURIComponent(subjectId) + '/' + id
+  return <div className="resource-page">
+    <Header/>
+    <main className="resource-page__main" id="main-content">
+      <ResourcePageHeader kind="notes"/>
+      {status === 'loading' && <p className="resource-message">Loading articles…</p>}
+      {status === 'error' && <p className="resource-message" role="alert">Articles could not be loaded. Please try again later.</p>}
+      {status === 'ready' && !subjectId && <section>
+        <h2 className="article-section-title">Browse subjects</h2>
+        <div className="resource-notes-grid">{subjects.map(s => <Link className="resource-note-subject article-subject-link" to={'/notes/' + encodeURIComponent(s.id)} key={s.id}>
+          <span className="resource-subject-icon"><SubjectIcon type={icons[s.id]}/></span>
+          <span className="resource-note-subject__text"><strong>{s.name}</strong><small>{articles.filter(a => a.subject_id === s.id).length} articles</small></span>
+          <span className="resource-view">View articles <ChevronRightIcon width={16} height={16}/></span>
+        </Link>)}</div>
+      </section>}
+      {status === 'ready' && subjectId && !subject && <p className="resource-message">Subject not found. <Link to="/notes">Browse subjects</Link></p>}
+      {status === 'ready' && subject && <>
+        <nav className="article-breadcrumb"><Link to="/notes">Subjects</Link> / <Link to={'/notes/' + encodeURIComponent(subject.id)}>{subject.name}</Link>{article && ' / ' + article.title}</nav>
+        {!articleId && <section className="article-topic-list">
+          <h2>{subject.name} topics</h2>
+          {list.length === 0 && <p>No published articles yet.</p>}
+          {[...topics.filter(t => t.subject_id === subject.id), { id:null, name:'Other articles' }].map(t => {
+            const items = list.filter(a => a.topic_id === t.id || (t.id === null && !topics.some(x => x.id === a.topic_id)))
+            return items.length > 0 && <div key={t.id || 'other'}><h3>{t.name}</h3><ul>{items.map(a => <li key={a.id}><Link to={articlePath(a.id)}>{a.title} <ChevronRightIcon width={16} height={16}/></Link></li>)}</ul></div>
+          })}
+        </section>}
+        {articleId && !article && <p className="resource-message">Article not found.</p>}
+        {article && <div className="reading-layout">
+          <aside className="reading-sidebar"><details open><summary>Topics in {subject.name}</summary>
+            <ul>{list.map(a => <li key={a.id}><Link aria-current={a.id === article.id ? 'page' : undefined} to={articlePath(a.id)}>{a.title}</Link></li>)}</ul>
+          </details></aside>
+          <article className="reading-article">
+            <p className="article-kicker">{subject.name}{article.topic_id && topics.find(t => t.id === article.topic_id) ? ' · ' + topics.find(t => t.id === article.topic_id).name : ''}</p>
+            <h1>{article.title}</h1>
+            {article.description && <p className="article-summary">{article.description}</p>}
+            {Array.isArray(article.content) && <ArticleContent blocks={article.content}/>}
+            {article.file_url && <p><a href={article.file_url} target="_blank" rel="noreferrer">Open original PDF</a></p>}
+            <nav className="article-pagination" aria-label="Article navigation">
+              {index > 0 ? <Link to={articlePath(list[index-1].id)}>← Previous topic</Link> : <span/>}
+              {index < list.length-1 && <Link to={articlePath(list[index+1].id)}>Next topic →</Link>}
+            </nav>
+          </article>
+        </div>}
+      </>}
+    </main>
+    <Footer/><MobileBottomNav/>
+  </div>
 }

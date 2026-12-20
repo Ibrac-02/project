@@ -5,7 +5,6 @@ import {
   HomeIcon,
   LightbulbIcon,
   NotesIcon,
-  TargetIcon,
 } from '../icons/Icons'
 import './Sidebar.css'
 
@@ -13,7 +12,6 @@ const SIDEBAR_ITEMS = [
   { id: 'home', label: 'Home', icon: HomeIcon, path: '/' },
   { id: 'past-papers', label: 'Past Papers', icon: DocumentIcon, path: '/past-papers' },
   { id: 'notes', label: 'Notes', icon: NotesIcon, path: '/notes' },
-  { id: 'scope', label: 'Scope', icon: TargetIcon, path: null },
   { id: 'motivation', label: 'Motivation', icon: HeartIcon, path: null },
   { id: 'study-tips', label: 'Study Tips', icon: LightbulbIcon, path: null },
 ]

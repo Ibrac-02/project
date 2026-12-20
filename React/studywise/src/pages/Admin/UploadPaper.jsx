@@ -1,3 +1,4 @@
+import { getOperationError } from '../../utils/displayErrors'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Footer from '../../components/Footer/Footer'
@@ -100,7 +101,7 @@ export default function UploadPaper() {
         fileInputRef.current.value = ''
       }
     } catch (error) {
-      setErrorMessage(error?.message || 'Upload failed. Please try again.')
+      setErrorMessage(getOperationError(error, 'Upload failed. Please try again.'))
     } finally {
       setLoading(false)
     }

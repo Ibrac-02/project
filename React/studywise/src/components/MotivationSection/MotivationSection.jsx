@@ -28,7 +28,7 @@ export default function MotivationSection() {
 
   const quote = loading
     ? 'Loading daily inspiration…'
-    : dailyPhrase?.phrase || 'Small steps today, great achievements tomorrow.'
+    : dailyPhrase?.phrase || 'Life is story we write for ourselves'
 
   return (
     <section className="motivation-section" aria-labelledby="motivation-heading">

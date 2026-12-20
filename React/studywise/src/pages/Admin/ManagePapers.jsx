@@ -1,3 +1,4 @@
+import { getOperationError } from '../../utils/displayErrors'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Footer from '../../components/Footer/Footer'
@@ -61,7 +62,7 @@ export default function ManagePapers() {
       })
       .catch((error) => {
         if (cancelled) return
-        setErrorMessage(error?.message || 'Papers could not be loaded.')
+        setErrorMessage(getOperationError(error, 'Papers could not be loaded.'))
         setStatus('error')
       })
 
@@ -151,7 +152,7 @@ export default function ManagePapers() {
         `${target.docType === 'paper' ? 'Question paper' : 'Memorandum'} replaced for "${paper.title}".`,
       )
     } catch (error) {
-      setErrorMessage(error?.message || 'Could not replace the file.')
+      setErrorMessage(getOperationError(error, 'Could not replace the file.'))
     } finally {
       setBusyId(null)
     }
@@ -181,7 +182,7 @@ export default function ManagePapers() {
       )
       setEditingId(null)
     } catch (error) {
-      setErrorMessage(error?.message || 'Could not save changes.')
+      setErrorMessage(getOperationError(error, 'Could not save changes.'))
     } finally {
       setBusyId(null)
     }
@@ -201,7 +202,7 @@ export default function ManagePapers() {
       setPapers((current) => current.filter((row) => row.id !== paper.id))
       setNotice(`"${paper.title}" was deleted.`)
     } catch (error) {
-      setErrorMessage(error?.message || 'Could not delete the paper.')
+      setErrorMessage(getOperationError(error, 'Could not delete the paper.'))
     } finally {
       setBusyId(null)
     }

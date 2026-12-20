@@ -1,3 +1,4 @@
+import { getOperationError } from '../../utils/displayErrors'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Footer from '../../components/Footer/Footer'
@@ -41,7 +42,7 @@ export default function ManageMotivation() {
       })
       .catch((error) => {
         if (cancelled) return
-        setErrorMessage(error?.message || 'Motivation phrases could not be loaded.')
+        setErrorMessage(getOperationError(error, 'Motivation phrases could not be loaded.'))
         setStatus('error')
       })
 
@@ -65,7 +66,7 @@ export default function ManageMotivation() {
       setEditingId(null)
       setNotice('Phrase added successfully.')
     } catch (error) {
-      setErrorMessage(error?.message || 'Could not add the phrase.')
+      setErrorMessage(getOperationError(error, 'Could not add the phrase.'))
     } finally {
       setBusyId(null)
     }
@@ -81,7 +82,7 @@ export default function ManageMotivation() {
       setEditingId(null)
       setNotice('Phrase updated successfully.')
     } catch (error) {
-      setErrorMessage(error?.message || 'Could not save changes.')
+      setErrorMessage(getOperationError(error, 'Could not save changes.'))
     } finally {
       setBusyId(null)
     }
@@ -99,7 +100,7 @@ export default function ManageMotivation() {
       setPhrases((current) => current.filter((row) => row.id !== phrase.id))
       setNotice('Phrase deleted successfully.')
     } catch (error) {
-      setErrorMessage(error?.message || 'Could not delete the phrase.')
+      setErrorMessage(getOperationError(error, 'Could not delete the phrase.'))
     } finally {
       setBusyId(null)
     }

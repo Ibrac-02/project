@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { BoltIcon, DocumentIcon, LightbulbIcon, NotesIcon, TargetIcon } from '../icons/Icons'
+import { BoltIcon, DocumentIcon, LightbulbIcon, NotesIcon } from '../icons/Icons'
 import { RESOURCE_CARDS } from '../../data/dashboardData'
 import './QuickAccess.css'
 
@@ -9,8 +9,6 @@ function resourceIconId(cardId) {
       return DocumentIcon
     case 'notes':
       return NotesIcon
-    case 'scope':
-      return TargetIcon
     case 'study-tips':
       return LightbulbIcon
     default:

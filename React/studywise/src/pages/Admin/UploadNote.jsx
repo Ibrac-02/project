@@ -1,215 +1,83 @@
-import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import Footer from '../../components/Footer/Footer'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import Header from '../../components/Header/Header'
-import { ChevronRightIcon } from '../../components/icons/Icons'
-import { SUBJECTS } from '../../data/dashboardData'
-import { createNote, makeNoteStoragePath, uploadNotePdf } from './adminNotes'
+import Footer from '../../components/Footer/Footer'
+import { ArticleContent } from '../Notes/ArticleContent'
+import { saveArticle } from '../Notes/articles'
+import { useArticleLibrary } from '../Notes/useArticleLibrary'
+import ArticleEditor from './ArticleEditor'
 import './Admin.css'
+import './ArticleAdmin.css'
 
-const emptyForm = {
-  subjectId: '',
-  title: '',
-  description: '',
-  file: null,
-  published: true,
-}
+const empty = { subject_id:'', topic_id:'', title:'', description:'', content:[{ type:'paragraph', text:'' }], sort_order:0, published:false }
 
 export default function UploadNote() {
+  const { id } = useParams()
+  const { status, subjects, topics, articles } = useArticleLibrary(true)
+  const current = articles.find(a => a.id === id)
+  if (status !== 'ready' || (id && !current)) {
+    return <div className="admin-page"><Header/><main className="admin-page__main">
+      <p role={status === 'error' ? 'alert' : undefined}>{status === 'loading' ? 'Loading editor…' : status === 'error' ? 'The article library could not be loaded.' : 'Article not found.'}</p>
+    </main><Footer/></div>
+  }
+  return <EditorForm key={id || 'new'} id={id} current={current} subjects={subjects} topics={topics}/>
+}
+
+function EditorForm({ id, current, subjects, topics }) {
   const navigate = useNavigate()
-  const fileInputRef = useRef(null)
-  const [form, setForm] = useState(emptyForm)
-  const [errorMessage, setErrorMessage] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [form, setForm] = useState(() => current ? { ...empty, ...current, description:current.description || '', content: Array.isArray(current.content) ? current.content : [] } : empty)
+  const [preview, setPreview] = useState(false)
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  function updateField(field, value) {
-    setForm((current) => ({ ...current, [field]: value }))
-  }
+  function change(patch) { setForm(s => ({ ...s, ...patch })) }
 
-  async function handleSubmit(event) {
-    event.preventDefault()
-    setErrorMessage('')
-    setSuccessMessage('')
-
-    const { subjectId, title, description, file, published } = form
-
-    if (!subjectId || !title.trim()) {
-      setErrorMessage('Choose a subject and enter a note title.')
-      return
+  async function save(published) {
+    setMessage('')
+    if (!form.subject_id || !form.title.trim()) { setMessage('Choose a subject and enter a title.'); return }
+    if (published && !form.content.some(b => b.text?.trim() || b.url?.trim()) && !form.file_url) {
+      setMessage('Add article content before publishing.'); return
     }
-
-    if (!file) {
-      setErrorMessage('Choose a PDF file to upload.')
-      return
-    }
-
-    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      setErrorMessage('Only PDF files are allowed.')
-      return
-    }
-
-    setLoading(true)
+    setBusy(true)
     try {
-      const storagePath = makeNoteStoragePath({ subjectId, fileName: file.name })
-      const publicUrl = await uploadNotePdf(file, storagePath)
-
-      await createNote({
-        subjectId,
-        title: title.trim(),
-        description: description.trim(),
-        fileUrl: publicUrl,
-        published,
+      const savedId = await saveArticle(id, {
+        subject_id:form.subject_id, topic_id:form.topic_id || null, title:form.title.trim(),
+        description:form.description.trim(), content:form.content, sort_order:Number(form.sort_order) || 0,
+        published, updated_at:new Date().toISOString(),
       })
-
-      setSuccessMessage(
-        published
-          ? `"${title.trim()}" uploaded and published.`
-          : `"${title.trim()}" uploaded as a draft.`,
-      )
-
-      setForm({ ...emptyForm })
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ''
-      }
-    } catch (error) {
-      setErrorMessage(error?.message || 'Upload failed. Please try again.')
-    } finally {
-      setLoading(false)
-    }
+      navigate('/admin/notes', { state:{ notice:published ? 'Article published.' : 'Draft saved.', savedId } })
+    } catch { setMessage('The article could not be saved. Please try again.') }
+    finally { setBusy(false) }
   }
 
-  return (
-    <div className="admin-page">
-      <Header />
-      <main id="main-content" className="admin-page__main">
-        <button
-          type="button"
-          className="admin-back"
-          onClick={() => navigate('/admin')}
-        >
-          <ChevronRightIcon
-            width={16}
-            height={16}
-            style={{ transform: 'rotate(180deg)' }}
-            aria-hidden="true"
-          />
-          Back to Dashboard
-        </button>
-
-        <h1 className="admin-top__title">Upload Note</h1>
-        <p className="admin-top__subtitle">
-          Upload a note PDF and assign it to a subject. Publish it when it is ready for students.
-        </p>
-
-        <form className="admin-form" onSubmit={handleSubmit} style={{ marginTop: '1.25rem' }}>
-          <div className="admin-form__row">
-            <div className="admin-form__field">
-              <label className="admin-form__label" htmlFor="note-subject">
-                Subject
-              </label>
-              <select
-                id="note-subject"
-                className="admin-form__select"
-                value={form.subjectId}
-                onChange={(event) => updateField('subjectId', event.target.value)}
-                required
-              >
-                <option value="">Select subject</option>
-                {SUBJECTS.map((subject) => (
-                  <option key={subject.id} value={subject.id}>
-                    {subject.name}
-                  </option>
-                ))}
-              </select>
+  return <div className="admin-page"><Header/>
+    <main className="admin-page__main article-admin" id="main-content">
+      <Link className="article-admin-back" to="/admin/notes">← Manage articles</Link>
+      <div className="article-admin-heading"><div><p>StudyWise administration</p><h1>{id ? 'Edit article' : 'Write an article'}</h1></div>
+        <button type="button" className="admin-btn" onClick={() => setPreview(!preview)}>{preview ? 'Continue editing' : 'Preview'}</button>
+      </div>
+      {<>
+        {preview ? <article className="reading-article"><h1>{form.title || 'Untitled article'}</h1>
+          <p className="article-summary">{form.description}</p><ArticleContent blocks={form.content}/></article> :
+          <div className="article-form">
+            <label>Article title<input value={form.title} onChange={e => change({ title:e.target.value })} placeholder="Enter article title"/></label>
+            <div className="article-form-row">
+              <label>Subject<select value={form.subject_id} onChange={e => change({ subject_id:e.target.value, topic_id:'' })}>
+                <option value="">Choose subject</option>{subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+              <label>Topic<select value={form.topic_id || ''} onChange={e => change({ topic_id:e.target.value })}>
+                <option value="">No topic</option>{topics.filter(t => t.subject_id === form.subject_id).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+              <label>Reading order<input type="number" value={form.sort_order} onChange={e => change({ sort_order:e.target.value })}/></label>
             </div>
-
-            <div className="admin-form__field">
-              <label className="admin-form__label" htmlFor="note-title">
-                Topic / Title
-              </label>
-              <input
-                id="note-title"
-                type="text"
-                className="admin-form__input"
-                value={form.title}
-                onChange={(event) => updateField('title', event.target.value)}
-                placeholder="e.g. Algebra – Summary Notes"
-                required
-              />
-            </div>
-          </div>
-
-          <div className="admin-form__field">
-            <label className="admin-form__label" htmlFor="note-description">
-              Description / Summary
-            </label>
-            <textarea
-              id="note-description"
-              className="admin-form__textarea"
-              rows={4}
-              value={form.description}
-              onChange={(event) => updateField('description', event.target.value)}
-              placeholder="Short summary of what this note covers."
-            />
-          </div>
-
-          <div className="admin-form__field">
-            <label className="admin-form__label" htmlFor="note-file">
-              PDF File
-            </label>
-            <input
-              id="note-file"
-              ref={fileInputRef}
-              type="file"
-              className="admin-form__file"
-              accept="application/pdf,.pdf"
-              onChange={(event) => updateField('file', event.target.files?.[0] ?? null)}
-              required
-            />
-          </div>
-
-          <label className="admin-form__check">
-            <input
-              type="checkbox"
-              checked={form.published}
-              onChange={(event) => updateField('published', event.target.checked)}
-            />
-            Publish this note now (visible to students)
-          </label>
-
-          {errorMessage ? (
-            <p className="admin-alert admin-alert--error" role="alert">
-              {errorMessage}
-            </p>
-          ) : null}
-
-          {successMessage ? (
-            <p className="admin-alert admin-alert--success" role="status">
-              {successMessage}
-            </p>
-          ) : null}
-
-          <div className="admin-form__actions">
-            <button
-              type="button"
-              className="admin-btn"
-              onClick={() => navigate('/admin/notes')}
-              disabled={loading}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="admin-btn admin-btn--primary"
-              disabled={loading}
-            >
-              {loading ? 'Uploading…' : 'Upload Note'}
-            </button>
-          </div>
-        </form>
-      </main>
-      <Footer />
-    </div>
-  )
+            <Link to="/admin/notes/subjects">Organize subjects and topics</Link>
+            <label>Summary<textarea rows={3} value={form.description} onChange={e => change({ description:e.target.value })}/></label>
+            <h2>Article content</h2><ArticleEditor blocks={form.content} onChange={content => change({ content })}/>
+          </div>}
+        {message && <p className="admin-alert admin-alert--error" role="alert">{message}</p>}
+        <div className="article-actions">
+          <button className="admin-btn" disabled={busy} onClick={() => save(false)}>Save draft</button>
+          <button className="admin-btn admin-btn--primary" disabled={busy} onClick={() => save(true)}>{busy ? 'Saving…' : 'Publish'}</button>
+        </div>
+      </>}
+    </main><Footer/>
+  </div>
 }

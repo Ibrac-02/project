@@ -1,3 +1,4 @@
+import { getOperationError } from '../../utils/displayErrors'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Footer from '../../components/Footer/Footer'
@@ -34,7 +35,7 @@ export default function AdminDashboard() {
       })
       .catch((error) => {
         if (cancelled) return
-        setErrorMessage(error?.message || 'Dashboard could not be loaded.')
+        setErrorMessage(getOperationError(error, 'Dashboard could not be loaded.'))
         setStatus('error')
       })
 
@@ -138,17 +139,17 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 className="admin-card-link"
-                onClick={() => navigate('/admin/notes/upload')}
+                onClick={() => navigate('/admin/notes/new')}
               >
                 <span className="admin-card-link__icon" aria-hidden="true">
                   <DocumentIcon width={24} height={24} />
                 </span>
                 <span>
                   <span className="admin-card-link__title" style={{ display: 'block' }}>
-                    Upload Note
+                    Write Article
                   </span>
                   <span className="admin-card-link__desc">
-                    Add a note PDF for a subject.
+                    Write and publish an educational article.
                   </span>
                 </span>
                 <ChevronRightIcon
@@ -169,10 +170,10 @@ export default function AdminDashboard() {
                 </span>
                 <span>
                   <span className="admin-card-link__title" style={{ display: 'block' }}>
-                    Manage Notes
+                    Manage Articles
                   </span>
                   <span className="admin-card-link__desc">
-                    Edit, publish, or delete uploaded notes.
+                    Edit, publish, or unpublish articles.
                   </span>
                 </span>
                 <ChevronRightIcon

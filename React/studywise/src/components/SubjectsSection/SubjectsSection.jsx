@@ -8,11 +8,9 @@ export default function SubjectsSection() {
       <div className="subjects-section__header">
         <h2 id="subjects-heading" className="section-heading">
           <StarIcon width={20} height={20} />
-          Our Subjects
+          All Subjects
         </h2>
-        <button type="button" className="subjects-section__view-all">
-          Browse All Subjects →
-        </button>
+        
       </div> 
 
       <ul className="subjects-section__grid subjects-section__grid--desktop">

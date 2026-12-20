@@ -1,3 +1,4 @@
+import ManageSubjects from './pages/Admin/ManageSubjects'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Dashboard from './pages/Dashboard/Dashboard'
 import Paper from './pages/Papers/Paper'
@@ -19,6 +20,8 @@ function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/past-papers" element={<Paper />} />
         <Route path="/notes" element={<Notes />} />
+        <Route path="/notes/:subject" element={<Notes />} />
+        <Route path="/notes/:subject/:article" element={<Notes />} />
 
         {/* Admin routes */}
         <Route path="/admin/login" element={<AdminLogin />} />
@@ -70,6 +73,10 @@ function App() {
             </AdminProtectedRoute>
           }
         />
+
+        <Route path="/admin/notes/new" element={<AdminProtectedRoute><UploadNote /></AdminProtectedRoute>} />
+        <Route path="/admin/notes/:id/edit" element={<AdminProtectedRoute><UploadNote /></AdminProtectedRoute>} />
+        <Route path="/admin/notes/subjects" element={<AdminProtectedRoute><ManageSubjects /></AdminProtectedRoute>} />
 
         {/* Redirect unknown routes to home */}
         <Route path="*" element={<Navigate to="/" replace />} />

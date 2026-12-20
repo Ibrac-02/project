@@ -16,13 +16,6 @@ export const RESOURCE_CARDS = [
     bgTint: '#ecfdf5',
   },
   {
-    id: 'scope',
-    title: 'Scope',
-    description: 'Final Exam Topics',
-    accent: '#7c3aed',
-    bgTint: '#f5f3ff',
-  },
-  {
     id: 'study-tips',
     title: 'Study Tips',
     description: 'Study smarter',
@@ -47,9 +40,3 @@ export const LATEST_UPDATES = [
   { id: 3, text: 'Economics 2023 – Paper 2 + Memo', meta: 'Added 6 days ago' },
 ]
 
-export const QUICK_ACCESS = [
-  { id: 'search', label: 'Search' },
-  { id: 'progress', label: 'My Progress' },
-  { id: 'help', label: 'Help / FAQ' },
-  { id: 'about', label: 'About StudyWise' },
-]

@@ -10,7 +10,7 @@ const MAX_DISPLAY = 5
 const SAMPLE_ITEMS = [
   { id: 'sample-1', title: 'Mathematics - 2026 (Term 2) - Paper 1', type: 'Paper' },
   { id: 'sample-2', title: 'English - 2026 (Term 1) - Paper 1', type: 'Paper' },
-  { id: 'sample-3', title: 'Business Studies - Final Exam Topics', type: 'Scope' },
+  { id: 'sample-3', title: 'Business Studies - Chapter 1', type: 'Note' },
 ]
 
 export default function RecentlyViewed() {

@@ -599,3 +599,26 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+/* StudyWise administration surfaces */
+.admin-page { background:#f5f8fd; }
+.admin-page .admin-page__main { color:#243b59; }
+.admin-page .admin-top__title, .admin-page .admin-section-title { color:#103a87; }
+.admin-page .admin-card-link, .admin-page .admin-stat, .admin-page .admin-table-wrap,
+.admin-page .admin-form {
+  background:#fff;
+  border-color:#dce6f2;
+  border-radius:15px;
+  box-shadow:0 2px 6px #183e7210;
+}
+.admin-page .admin-btn--primary {
+  background:#0665ef;
+  border-color:#0665ef;
+  color:#fff;
+}
+.admin-page .admin-btn--primary:hover:not(:disabled) { background:#0053d1; }
+.admin-page .admin-form__input, .admin-page .admin-form__select, .admin-page .admin-form__textarea {
+  border-color:#d5e2f1;
+  border-radius:10px;
+}
+.admin-page .admin-badge--published { background:#e5f6ec; color:#17603b; }
+.admin-page .admin-badge--draft { background:#fff3d6; color:#805400; }

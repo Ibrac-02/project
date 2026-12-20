@@ -1,3 +1,4 @@
+import { formatDisplayError } from '../../utils/displayErrors'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
@@ -98,7 +99,7 @@ export default function AdminLogin() {
 
             {errorMessage ? (
               <p className="admin-alert admin-alert--error" role="alert">
-                {errorMessage}
+                {formatDisplayError(errorMessage)}
               </p>
             ) : null}
 

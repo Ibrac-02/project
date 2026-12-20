@@ -3,7 +3,6 @@ import {
   HeartIcon,
   LightbulbIcon,
   NotesIcon,
-  TargetIcon,
 } from './Icons'
 
 export function resourceIconId(id) {
@@ -12,8 +11,6 @@ export function resourceIconId(id) {
       return DocumentIcon
     case 'notes':
       return NotesIcon
-    case 'scope':
-      return TargetIcon
     case 'study-tips':
       return LightbulbIcon
     case 'motivation':
