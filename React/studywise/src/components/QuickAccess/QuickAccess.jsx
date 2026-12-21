@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import StudyTips from '../StudyTips/StudyTips'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { BoltIcon, DocumentIcon, LightbulbIcon, NotesIcon } from '../icons/Icons'
 import { RESOURCE_CARDS } from '../../data/dashboardData'
 import './QuickAccess.css'
@@ -11,6 +11,8 @@ function resourceIconId(cardId) {
       return DocumentIcon
     case 'notes':
       return NotesIcon
+    case 'all-subjects':
+      return NotesIcon
     case 'study-tips':
       return LightbulbIcon
     default:
@@ -20,6 +22,7 @@ function resourceIconId(cardId) {
 
 export default function QuickAccess() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [showTips, setShowTips] = useState(false)
 
   function handleCardClick(cardId) {
@@ -27,6 +30,8 @@ export default function QuickAccess() {
       navigate('/past-papers')
     } else if (cardId === 'notes') {
       navigate('/notes')
+    } else if (cardId === 'all-subjects') {
+      if (pathname === '/') document.getElementById('subjects-heading')?.scrollIntoView({ behavior:'smooth' })
     } else if (cardId === 'study-tips') {
       setShowTips(value => !value)
     }
@@ -41,7 +46,7 @@ export default function QuickAccess() {
         </h2>
       </div>
       <div className="quick-access__grid">
-        {RESOURCE_CARDS.map((card) => (
+        {[...RESOURCE_CARDS, { id:'all-subjects', title:'All Subjects', description:'Browse subjects', accent:'#1d4ed8', bgTint:'#eff6ff' }].map((card) => (
           <button
             key={card.id}
             type="button"

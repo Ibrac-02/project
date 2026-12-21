@@ -254,3 +254,10 @@
 @media (max-width: 380px) {
   .site-header__actions .site-header__tagline { display: none; }
 }
+.site-header__grade { display:inline-flex; align-items:center; gap:5px; color:#0755c9; background:#eaf2ff; border:1px solid #cbdcf5; border-radius:999px; padding:6px 10px; }
+.site-header__grade select { border:0; background:transparent; color:inherit; font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
+.site-header__actions { gap:8px; }
+@media(max-width: 500px) {
+  .site-header__actions .site-header__admin-link { display:none; }
+  .site-header__inner { flex-wrap:wrap; }
+}

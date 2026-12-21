@@ -128,3 +128,16 @@
   border-radius: 9px;
   background: #f1f6ff;
 }
+.dashboard__content { display:flex; flex-direction:column; gap:18px; }
+.dashboard__primary, .dashboard__secondary { display:contents; }
+.dashboard .quick-access { order:1; width:100%; }
+.dashboard .motivation-section { order:2; width:100%; }
+.dashboard .recently-viewed { order:3; width:100%; }
+.dashboard .subjects-section { order:4; width:100%; }
+.dashboard .quick-access__grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.dashboard .motivation-section__content { min-height:130px; }
+.dashboard__notice { padding:16px; background:white; border:1px solid #dce6f2; border-radius:14px; color:#34547d; }
+@media(max-width:600px) {
+  .dashboard .quick-access__grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .dashboard .motivation-section__content { min-height:110px; }
+}

@@ -112,14 +112,7 @@ export default function AdminLogin() {
             </button>
           </form>
 
-          <button
-            type="button"
-            className="admin-back"
-            onClick={() => navigate('/')}
-            style={{ marginTop: '1rem' }}
-          >
-            ← Back to Home
-          </button>
+          
         </div>
       </main>
     </div>

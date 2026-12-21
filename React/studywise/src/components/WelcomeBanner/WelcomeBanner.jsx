@@ -1,13 +1,15 @@
+import { useGrade } from '../../utils/useGrade'
 import './WelcomeBanner.css'
 
 export default function WelcomeBanner() {
+  const [grade] = useGrade()
   return (
     <section className="welcome-banner" aria-labelledby="welcome-heading">
       <div className="welcome-banner__content">
         <h1 id="welcome-heading" className="welcome-banner__title">
           Welcome to StudyWise
         </h1>
-        <p className="welcome-banner__subtitle">Your one-stop Grade 11 study hub.</p>
+        <p className="welcome-banner__subtitle">Your one-stop Grade {grade} study hub.</p>
         <p className="welcome-banner__message">Study smart, achieve more!</p>
       </div>
       <div className="welcome-banner__art" aria-hidden="true">

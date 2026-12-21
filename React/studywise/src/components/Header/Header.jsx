@@ -1,5 +1,6 @@
+import { useGrade } from '../../utils/useGrade'
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { GraduationCapIcon, SearchIcon } from '../icons/Icons'
 import './Header.css'
 
@@ -7,8 +8,7 @@ const SEARCH_PLACEHOLDER = 'Search subjects, topics, past papers, notes...'
 
 export default function Header() {
   const navigate = useNavigate()
-  const { pathname } = useLocation()
-  const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/')
+  const [grade, selectGrade] = useGrade()
   const [query, setQuery] = useState('')
   function search(event) {
     event.preventDefault()
@@ -31,8 +31,13 @@ export default function Header() {
       </Link>
       {searchForm(false)}
       <div className="site-header__actions">
-        <span className="site-header__tagline">Grade 11</span>
-        {!isAdminPage && <Link className="site-header__admin-link" to="/admin/login">Admin Login</Link>}
+        <label className="site-header__grade">
+          <GraduationCapIcon width={20} height={20}/>
+          <select aria-label="Select grade" value={grade} onChange={e => selectGrade(e.target.value)}>
+            {['10','11','12'].map(g => <option key={g} value={g}>Grade {g}</option>)}
+          </select>
+        </label>
+
       </div>
     </div>
     {searchForm(true)}
