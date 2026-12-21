@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { SUBJECTS } from '../../data/dashboardData'
 import { ChevronRightIcon, StarIcon, SubjectIcon } from '../icons/Icons'
 import './SubjectsSection.css'
@@ -16,8 +17,8 @@ export default function SubjectsSection() {
       <ul className="subjects-section__grid subjects-section__grid--desktop">
         {SUBJECTS.map((subject) => (
           <li key={subject.id}>
-            <button
-              type="button"
+            <Link
+              to={'/notes/' + encodeURIComponent(subject.id)}
               className="subject-card"
               style={{ '--subject-color': subject.color }}
             >
@@ -28,7 +29,7 @@ export default function SubjectsSection() {
               <span className="subject-card__arrow" aria-hidden="true">
                 <ChevronRightIcon width={16} height={16} />
               </span>
-            </button>
+            </Link>
           </li>
         ))}
       </ul>
@@ -36,8 +37,8 @@ export default function SubjectsSection() {
       <ul className="subjects-section__list subjects-section__list--mobile">
         {SUBJECTS.map((subject) => (
           <li key={subject.id}>
-            <button
-              type="button"
+            <Link
+              to={'/notes/' + encodeURIComponent(subject.id)}
               className="subject-row"
               style={{ '--subject-color': subject.color }}
             >
@@ -46,7 +47,7 @@ export default function SubjectsSection() {
               </span>
               <span className="subject-row__name">{subject.name}</span>
               <ChevronRightIcon className="subject-row__chevron" width={20} height={20} />
-            </button>
+            </Link>
           </li>
         ))}
       </ul>

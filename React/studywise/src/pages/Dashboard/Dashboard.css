@@ -2,48 +2,129 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: var(--sw-bg);
-  overflow-x: hidden;
+  background: #f6f9fd;
 }
-
-.dashboard__layout {
-  flex: 1;
-}
-
 .dashboard__main {
+  width: min(100%, 1240px);
+  margin: 0 auto;
+  flex: 1;
+  padding: 20px var(--sw-gutter) 28px;
+}
+.dashboard .welcome-banner {
   width: 100%;
-  max-width: calc(var(--sw-max-width) + 2 * var(--sw-gutter));
-  min-width: 0;
-  margin-inline: auto;
-  padding-bottom: calc(var(--sw-mobile-nav-height) + 0.5rem);
+  max-width: none;
+  min-height: 0;
+  margin: 0 0 22px;
+  padding: clamp(18px, 2.5vw, 30px);
+  border-radius: 18px;
+  gap: 8px;
+  box-shadow: 0 3px 10px #1d4ed81c;
 }
-
-@media (min-width: 1024px) {
-  .dashboard__main {
-    padding-bottom: 0;
-  }
+.dashboard .welcome-banner__content { text-align: left; max-width: 75%; }
+.dashboard .welcome-banner__title { font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.2; margin-bottom: 4px; }
+.dashboard .welcome-banner__subtitle { font-size: clamp(.9rem, 1.5vw, 1rem); margin-bottom: 4px; }
+.dashboard .welcome-banner__message { font-family: inherit; font-size: .85rem; font-weight: 600; color: #dbeafe; }
+.dashboard .welcome-banner__art { position: relative; right: auto; bottom: auto; margin-left: auto; flex-shrink: 0; }
+.dashboard__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 29%);
+  gap: 20px;
+  align-items: start;
 }
-
-.dashboard__bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1.25rem var(--sw-gutter) 1.5rem;
-  max-width: calc(var(--sw-max-width) + 2 * var(--sw-gutter));
-  margin-inline: auto;
+.dashboard__primary, .dashboard__secondary { display: grid; gap: 22px; min-width: 0; }
+.dashboard .subjects-section, .dashboard .quick-access, .dashboard .recently-viewed,
+.dashboard .motivation-section { padding: 0; margin: 0; max-width: none; }
+.dashboard .section-heading { font-size: 1.14rem; color: #183765; gap: 8px; }
+.dashboard .section-heading svg { color: #1465db; flex-shrink: 0; }
+.dashboard .quick-access__header, .dashboard .subjects-section__header,
+.dashboard .recently-viewed__header, .dashboard .motivation-section__header { margin-bottom: 10px; }
+.dashboard .quick-access__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dashboard .quick-access__card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 12px;
+  gap: 10px;
+  border-radius: 13px;
+  box-shadow: var(--sw-shadow-sm);
 }
-
-.dashboard__bottom-main {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+.dashboard .quick-access__icon { padding: 9px; border-radius: 10px; flex-shrink: 0; }
+.dashboard .quick-access__icon svg { width: 23px; height: 23px; }
+.dashboard .quick-access__title { font-size: .9rem; }
+.dashboard .quick-access__desc { font-size: .75rem; }
+.dashboard .subjects-section__list--mobile { display: none; }
+.dashboard .subjects-section__grid--desktop {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 10px;
 }
-
-@media (min-width: 1024px) {
-  .dashboard__bottom {
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.85fr);
-    gap: clamp(1rem, 2vw, 1.5rem);
-    align-items: start;
-  }
+.dashboard .subject-card {
+  min-height: 62px;
+  flex-direction: row;
+  justify-content: flex-start;
+  padding: 10px;
+  gap: 10px;
+  border: 1px solid #dce6f2;
+  border-radius: 13px;
+  background: #fff;
+  color: #183765;
+  box-shadow: var(--sw-shadow-sm);
+}
+.dashboard .subject-card__icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--subject-color) 12%, white);
+  color: var(--subject-color);
+}
+.dashboard .subject-card__icon svg { width: 22px; height: 22px; }
+.dashboard .subject-card__name { text-align: left; font-size: .87rem; line-height: 1.3; overflow-wrap: anywhere; }
+.dashboard .subject-card__arrow { display: none; }
+.dashboard .subject-card:hover { transform: none; border-color: #9cc3f7; background: #fafdff; }
+.dashboard .subject-card:focus-visible { outline: 2px solid #2563eb; }
+.dashboard .motivation-section__card { border-radius: 15px; box-shadow: var(--sw-shadow-sm); }
+.dashboard .motivation-section__content { min-height: 145px; padding: 14px 16px 25px; }
+.dashboard .motivation-section__quote { font-size: clamp(1.1rem, 1.9vw, 1.45rem); margin: 0 0 8px; max-width: 26ch; }
+.dashboard .motivation-section__quote::before { height: 1.1rem; font-size: 2.5rem; }
+.dashboard .motivation-section__label { padding-top: 6px; font-size: .62rem; }
+.dashboard .recently-viewed__card { border-radius: 15px; box-shadow: var(--sw-shadow-sm); padding: 5px; }
+.dashboard .recently-viewed__item { padding: 8px; gap: 9px; }
+.dashboard .recently-viewed__title { font-size: .82rem; }
+@media (max-width: 950px) {
+  .dashboard__content { grid-template-columns: 1fr; gap: 20px; }
+  .dashboard__secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}
+@media (max-width: 600px) {
+  .dashboard__main { padding-top: 12px; padding-bottom: 16px; }
+  .dashboard .welcome-banner { padding: 16px; margin-bottom: 16px; border-radius: 14px; }
+  .dashboard .welcome-banner__content { max-width: 80%; }
+  .dashboard .hero-illustration { width: 55px; height: 42px; transform: scale(.75); transform-origin: right center; }
+  .dashboard .hero-illustration__cup { right: -8px; }
+  .dashboard__primary, .dashboard__secondary { gap: 16px; }
+  .dashboard__secondary { grid-template-columns: 1fr; }
+  .dashboard .quick-access__grid, .dashboard .subjects-section__grid--desktop { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dashboard .quick-access__card, .dashboard .subject-card { padding: 9px; gap: 7px; min-height: 56px; }
+  .dashboard .quick-access__icon { padding: 7px; }
+  .dashboard .quick-access__desc { display: none; }
+  .dashboard .subject-card__icon { width: 32px; height: 32px; flex-basis: 32px; }
+  .dashboard .subject-card__name, .dashboard .quick-access__title { font-size: .8rem; }
+}
+.dashboard .subject-card, .dashboard .subject-row { text-decoration: none; }
+.dashboard .quick-access__tips {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid #dce6f2;
+  background: #fff;
+  border-radius: 13px;
+}
+.dashboard .quick-access__tips .study-tips__header { margin-bottom: 6px; }
+.dashboard .quick-access__tips .study-tips__card {
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: #f1f6ff;
 }

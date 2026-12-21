@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import StudyTips from '../StudyTips/StudyTips'
 import { useNavigate } from 'react-router-dom'
 import { BoltIcon, DocumentIcon, LightbulbIcon, NotesIcon } from '../icons/Icons'
 import { RESOURCE_CARDS } from '../../data/dashboardData'
@@ -18,12 +20,15 @@ function resourceIconId(cardId) {
 
 export default function QuickAccess() {
   const navigate = useNavigate()
+  const [showTips, setShowTips] = useState(false)
 
   function handleCardClick(cardId) {
     if (cardId === 'past-papers') {
       navigate('/past-papers')
     } else if (cardId === 'notes') {
       navigate('/notes')
+    } else if (cardId === 'study-tips') {
+      setShowTips(value => !value)
     }
   }
 
@@ -45,6 +50,7 @@ export default function QuickAccess() {
               '--card-accent': card.accent,
               '--card-bg': card.bgTint,
             }}
+            aria-expanded={card.id === 'study-tips' ? showTips : undefined}
             onClick={() => handleCardClick(card.id)}
           >
             <span className="quick-access__icon" aria-hidden="true">
@@ -60,6 +66,7 @@ export default function QuickAccess() {
           </button>
         ))}
       </div>
+      {showTips && <div className="quick-access__tips"><StudyTips /></div>}
     </section>
   )
 }

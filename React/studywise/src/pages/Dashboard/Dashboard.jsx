@@ -12,21 +12,19 @@ export default function Dashboard() {
   return (
     <div className="dashboard">
       <Header />
-      <div className="dashboard__layout">
-        <main id="main-content" className="dashboard__main">
-          <WelcomeBanner />
-          <SubjectsSection />
-          <div className="dashboard__bottom">
-            <div className="dashboard__bottom-main">
-              <QuickAccess />
-              <RecentlyViewed />
-            </div>
-            <aside className="dashboard__bottom-side">
-              <MotivationSection />
-            </aside>
+      <main id="main-content" className="dashboard__main">
+        <WelcomeBanner />
+        <div className="dashboard__content">
+          <div className="dashboard__primary">
+            <QuickAccess />
+            <SubjectsSection />
           </div>
-        </main>
-      </div>
+          <aside className="dashboard__secondary">
+            <MotivationSection />
+            <RecentlyViewed />
+          </aside>
+        </div>
+      </main>
       <Footer />
       <MobileBottomNav />
     </div>

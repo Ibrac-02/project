@@ -16,6 +16,9 @@ export default function Footer() {
           Free for all learners
         </p>
 
+<p>
+  © {new Date().getFullYear()} StudyWise. All rights reserved.
+</p>
         <p className="site-footer__motto">{TAGLINE}</p>
       </div>
     </footer>

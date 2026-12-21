@@ -120,3 +120,17 @@
     flex-shrink: 0;
   }
 }
+.site-footer {
+  background: #fff;
+  color: #34547d;
+  border-top: 1px solid #dce6f2;
+  margin-top: 0;
+}
+.site-footer__name { color: #17448b; }
+.site-footer__cap { color: #1765d8; }
+.site-footer__tagline, .site-footer__motto { color: #526a88; }
+.site-footer__tagline svg { color: #2563eb; fill: #2563eb; stroke: #2563eb; }
+.site-footer__inner { gap: 6px; padding-top: 12px; padding-bottom: 12px; }
+@media (min-width: 768px) {
+  .site-footer { margin-top: 0; }
+}
